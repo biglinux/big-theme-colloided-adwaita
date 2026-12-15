@@ -53,11 +53,16 @@ def strip_tree(root: etree._Element) -> None:
 
 
 def rebuild_root(root: etree._Element) -> etree._Element:
+    # KSvg swaps in the color scheme only for an element whose qualified name
+    # is exactly "style", so "svg:style" keeps the light stylesheet in a dark
+    # theme: serialize the SVG namespace unprefixed.
     nsmap = {k: v for k, v in root.nsmap.items()
-             if k not in DROP_NS_PREFIXES}
+             if k not in DROP_NS_PREFIXES and k != "svg"}
+    nsmap[None] = SVG_NS
     new = etree.Element(root.tag, attrib=root.attrib, nsmap=nsmap)
     for child in root:
         new.append(child)
+    etree.cleanup_namespaces(new, top_nsmap=nsmap, keep_ns_prefixes=[p for p in nsmap if p])
     return new
 
 
