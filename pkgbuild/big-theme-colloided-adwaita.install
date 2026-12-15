@@ -1,11 +1,14 @@
-post_install() {
-    if [[ ! -e /usr/share/themes/adw-gtk3/gtk-2.0 ]]; then
-        ln -s /usr/share/themes/Breeze/gtk-2.0 /usr/share/themes/adw-gtk3/gtk-2.0
+link_gtk2() {
+    # Breeze's GTK2 folder comes from breeze-gtk, which may arrive later: a
+    # link is made only once it exists, and a dangling one is replaced.
+    if [[ -d $1 && -d $2 && (-L $2/gtk-2.0 || ! -e $2/gtk-2.0) ]]; then
+        ln -sfn "$1" "$2/gtk-2.0"
     fi
+}
 
-    if [[ ! -e /usr/share/themes/adw-gtk3-dark/gtk-2.0 ]]; then
-        ln -s /usr/share/themes/Breeze-Dark/gtk-2.0 /usr/share/themes/adw-gtk3-dark/gtk-2.0
-    fi
+post_install() {
+    link_gtk2 /usr/share/themes/Breeze/gtk-2.0 /usr/share/themes/adw-gtk3
+    link_gtk2 /usr/share/themes/Breeze-Dark/gtk-2.0 /usr/share/themes/adw-gtk3-dark
 }
 
 post_upgrade() {
