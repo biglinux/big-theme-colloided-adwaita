@@ -6,8 +6,21 @@ Building upon KvLibadwaita, I've made several modifications and rebranded it as 
 
 However, the quest didn't stop there. To align the window border theme, or the Kwin theme, with the Adwaita ambiance, I utilized the versatile and configurable [klassy](https://github.com/paulmcauley/klassy) and shared a preset that convincingly emulates the Adwaita theme.
 
-The Plasma theme was the final piece of the puzzle. Drawing inspiration from how KvLibadwaita is a modification of the Colloid theme for Kvantum, I tweaked the Colloid Plasma theme. The modifications were minimal yet impactful, bringing it into closer harmony with Adwaita's look and feel. I also dialed down the transparency, opting for a non-blur theme approach to enhance performance.
+The Plasma theme was the final piece of the puzzle. Drawing inspiration from how KvLibadwaita is a modification of the Colloid theme for Kvantum, I tweaked the Colloid Plasma theme. The modifications were minimal yet impactful, bringing it into closer harmony with Adwaita's look and feel.
 
 For those interested in the complete Colloid theme for KDE Plasma, head over to [Colloid-kde](https://github.com/vinceliuice/Colloid-kde).
 
 This suite aims to provide a cohesive and performance-friendly Adwaita experience across Qt and KDE Plasma environments.
+
+## Plasma style
+
+The SVGs under `usr/share/plasma/desktoptheme/big-colloided` are generated: edit
+`tools/build-plasma-theme.py` and run it. They follow the system color scheme,
+and use libadwaita's radii, control sizes and fill opacities, except tabs, which
+mark the active one with an accent line. Like libadwaita's
+default look, unchecked controls and text fields have low contrast; only the
+keyboard focus ring and the panel task indicators are meant to reach 3:1.
+Popups, desktop widgets and the panel are more translucent when the compositor
+offers blur (`translucent/`) than when it does not, with opaque copies under
+`solid/` (except tooltips, which stay slightly translucent). Their shadows are libadwaita's box-shadows,
+rasterized into the SVGs. Elements the style does not ship come from Breeze.

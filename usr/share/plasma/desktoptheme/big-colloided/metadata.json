@@ -7,12 +7,12 @@
             }
         ],
         "Category": "",
-        "Description": "Modified version by Bruno Gonçalves of the original Colloid theme by Vince ",
+        "Description": "Modified version by Bruno Gonçalves of the original Colloid theme by Vince Liuice",
         "EnabledByDefault": true,
-        "Id": "default",
+        "Id": "big-colloided",
         "License": "LGPL",
         "Name": "Big-Colloided",
-        "Version": "6.5.0",
+        "Version": "6.8.0",
         "Website": "https://www.biglinux.com.br/"
     },
     "X-Plasma-API": "5.0"
