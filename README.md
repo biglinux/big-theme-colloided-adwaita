@@ -16,11 +16,14 @@ This suite aims to provide a cohesive and performance-friendly Adwaita experienc
 
 The SVGs under `usr/share/plasma/desktoptheme/big-colloided` are generated: edit
 `tools/build-plasma-theme.py` and run it. They follow the system color scheme,
-and use libadwaita's radii, control sizes and fill opacities, except tabs, which
-mark the active one with an accent line. Like libadwaita's
-default look, unchecked controls and text fields have low contrast; only the
-keyboard focus ring and the panel task indicators are meant to reach 3:1.
-Popups, desktop widgets and the panel are more translucent when the compositor
-offers blur (`translucent/`) than when it does not, with opaque copies under
-`solid/` (except tooltips, which stay slightly translucent). Their shadows are libadwaita's box-shadows,
-rasterized into the SVGs. Elements the style does not ship come from Breeze.
+and use libadwaita's radii, control sizes and fill opacities, except tabs and
+task items, which mark the active one with an accent line, and the panel, whose
+round ends follow the launcher icon. Bottom and side panels are at least 40px
+thick. Like libadwaita's default look, unchecked controls and text fields have
+low contrast. The keyboard focus ring and the panel task indicators aim for 3:1
+but fall short on tinted surfaces: hovered or active tasks, text fields, and
+dark popups and cards. Popups, desktop widgets and the panel are more
+translucent when the compositor offers blur (`translucent/`) than when it does
+not, with opaque copies under `solid/` (except tooltips, which stay slightly
+translucent). Their shadows are libadwaita's box-shadows, rasterized into the
+SVGs. Elements the style does not ship come from Breeze.

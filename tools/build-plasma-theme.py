@@ -42,7 +42,8 @@ LINE = 0.15
 # White over the window background: libadwaita's lighter cards and popovers in
 # dark schemes, with no visible change in light ones.
 RAISE = 0.08
-# Panel task indicators carry state on their own: 3:1 (WCAG 1.4.11).
+# Panel task indicators carry state on their own: 3:1 (WCAG 1.4.11) on an
+# opaque panel.
 EDGE = 0.58
 # libadwaita's box-shadow layers: y offset, blur, spread, opacity of black.
 POPOVER_SHADOW = ((0, 0, 1, 0.05), (1, 5, 1, 0.09), (2, 14, 3, 0.05))
@@ -372,11 +373,11 @@ def button():
     svg = Svg()
     r, flat = CHECK_RADIUS, CONTROL_RADIUS
     # Plasma draws "shadow" under a button but over a check box or combo box. It
-    # carries the radio button's ring, and the opaque "normal" hides it on buttons.
-    # ViewBackground because "Background" is the Button color set on a button.
+    # carries the unchecked ring, and the opaque "normal" hides it on buttons.
     ring_layers = (box("Background", r), box("white", r, RAISE), box("Text", r, TROUGH, width=2))
     svg.frame("shadow", r, 24, *ring_layers)
     svg.margins("shadow", 0, 0, 0, 0)
+    # ViewBackground because "Background" is the Button color set on a button.
     # hover and pressed are drawn over normal, so their opacities add to FILL.
     svg.frame("normal", r, 24, box("ViewBackground", r), box("white", r, RAISE), box("Text", r, FILL))
     # The margins make a text button 34px tall.
@@ -440,7 +441,7 @@ def listitem():
 
 def tabbar():
     svg = Svg()
-    # A 3px accent line under the selected tab: clearer than libadwaita's pill.
+    # The selected tab is marked by a 3px accent line.
     # "side" is the edge that faces the page.
     for position, side, margins in (
         ("north", "bottom", (10, 6, 10, 6)),
@@ -584,8 +585,8 @@ def plasmoidheading():
 
 
 # Plasma reads translucent/ when the compositor offers blur, the plain files when
-# it does not, and solid/ by name (adaptive panel, no compositing). Tooltips
-# inside applets always come from solid/, so that one is slightly translucent.
+# it does not, and solid/ by name (opaque panel; menus, combo popups and tooltips
+# inside applets). The last group is why the solid tooltip is slightly translucent.
 FILES = {}
 for folder, popups, tooltips, panels, cards in (
     ("translucent/", 0.86, 0.82, 0.7, 0.8),
