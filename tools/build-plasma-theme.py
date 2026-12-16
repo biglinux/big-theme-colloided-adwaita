@@ -342,7 +342,7 @@ def panel(alpha):
         svg.frame(f"mask-{prefix}" if prefix else "mask", r, 12, box("black", r))
         svg.margins(prefix, *margins)
         svg.margins(prefix, 1, 1, 1, 1, "inset")
-    svg.frame("shadow", 10 + PANEL_RADIUS + 6, 12, shadow(CARD_SHADOW, PANEL_RADIUS, 10))
+    svg.frame("shadow", 10 + PANEL_RADIUS, 12, shadow(CARD_SHADOW, PANEL_RADIUS, 10))
     svg.margins("shadow", 10, 10, 10, 10)
     svg.margins("shadow", 10, 10, 10, 10, "inset")
     svg.add("thick-center", 32, 32)
