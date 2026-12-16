@@ -458,7 +458,8 @@ def tabbar():
 def tasks():
     svg = Svg()
     # Square items with a line from end to end; the 1px gap keeps neighbors apart.
-    for position, side in (("", "bottom"), ("north", "bottom"), ("west", "left"), ("east", "right")):
+    # The top and bottom panels use the unprefixed frames.
+    for position, side in (("", "bottom"), ("west", "left"), ("east", "right")):
         # The line's thickness tells running from minimized without relying on color.
         def line(color, size, alpha=1, side=side):
             return strip(color, side, alpha, size)
