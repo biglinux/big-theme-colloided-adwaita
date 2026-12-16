@@ -110,7 +110,7 @@ class Svg:
     def margins(self, prefix, top, right, bottom, left, kind="margin"):
         for side, value in zip(SIDES, (top, right, bottom, left)):
             name = f"{prefix}-hint-{side}-{kind}" if prefix else f"hint-{side}-{kind}"
-            value = value or 0.1
+            value = value or 0.001
             self.add(name, *((4, value) if side in ("top", "bottom") else (value, 4)))
 
     def text(self):
