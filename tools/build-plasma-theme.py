@@ -29,6 +29,8 @@ SCHEME = {
 # Radii, control sizes and fill opacities follow libadwaita.
 CONTROL_RADIUS = 9
 CARD_RADIUS = 12
+# Half the default 40px panel: round ends that follow the round launcher icon.
+PANEL_RADIUS = 20
 WINDOW_RADIUS = 15
 # The raised button frame also draws the 16px check box: 6 is libadwaita's check
 # radius, and corners wider than 8 overlap at that size.
@@ -304,12 +306,22 @@ def popup(radius, alpha, layers=None):
 
 def panel(alpha):
     svg = Svg()
-    r = WINDOW_RADIUS
-    svg.frame("", r, 12, box("Background", r, alpha), box("Text", r, LINE, width=1))
-    svg.frame("shadow", 10 + r + 6, 12, shadow(CARD_SHADOW, r, 10))
-    svg.frame("mask", r, 12, box("black", r))
-    svg.margins("", 4, 4, 4, 4)
-    svg.margins("", 1, 1, 1, 1, "inset")
+    # Plasma picks the prefix by screen edge. A panel cannot be thinner than twice
+    # its radius, and Plasma measures that on the unprefixed frame before it knows
+    # the edge: keep that one small, for top bars down to 27px.
+    # No margin at the rounded ends, so the gap around the launcher there equals
+    # the one along the sides.
+    for prefix, r, margins in (
+        ("", CARD_RADIUS, (4, 0, 4, 0)),
+        ("south", PANEL_RADIUS, (4, 0, 4, 0)),
+        ("west", PANEL_RADIUS, (0, 4, 0, 4)),
+        ("east", PANEL_RADIUS, (0, 4, 0, 4)),
+    ):
+        svg.frame(prefix, r, 12, box("Background", r, alpha), box("Text", r, LINE, width=1))
+        svg.frame(f"mask-{prefix}" if prefix else "mask", r, 12, box("black", r))
+        svg.margins(prefix, *margins)
+        svg.margins(prefix, 1, 1, 1, 1, "inset")
+    svg.frame("shadow", 10 + PANEL_RADIUS + 6, 12, shadow(CARD_SHADOW, PANEL_RADIUS, 10))
     svg.margins("shadow", 10, 10, 10, 10)
     svg.margins("shadow", 10, 10, 10, 10, "inset")
     svg.add("thick-center", 32, 32)
