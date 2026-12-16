@@ -173,6 +173,26 @@ def bar(color, side, size, alpha=1, ends=True):
     return layer
 
 
+def strip(color, side, alpha=1, size=None):
+    """The square frame, or a line along one side of it, 1px short of both ends."""
+
+    def layer(_svg, col, row, w, h):
+        horizontal = side in ("top", "bottom")
+        along, across = (col, row) if horizontal else (row, col)
+        length, depth = (w, h) if horizontal else (h, w)
+        start = 1 if along == 0 else 0
+        length -= start + (1 if along == 2 else 0)
+        offset = 0
+        if size is not None:
+            if across != (0 if side in ("top", "left") else 2):
+                return ""
+            offset, depth = (0 if across == 0 else depth - size), size
+        area = (start, offset, length, depth) if horizontal else (offset, start, depth, length)
+        return paint(color, rect(*area), alpha)
+
+    return layer
+
+
 def span(t, box_, radius):
     """Left and right edge of a rounded rectangle at height t."""
     left, top, right, bottom = box_
@@ -436,23 +456,26 @@ def tabbar():
 
 def tasks():
     svg = Svg()
-    r = CONTROL_RADIUS
+    # Square items with a line from end to end; the 1px gap keeps neighbors apart.
     for position, side in (("", "bottom"), ("north", "bottom"), ("west", "left"), ("east", "right")):
         # The line's thickness tells running from minimized without relying on color.
         def line(color, size, alpha=1, side=side):
-            return bar(color, side, size, alpha, ends=False)
+            return strip(color, side, alpha, size)
+
+        def fill(color, alpha, side=side):
+            return strip(color, side, alpha)
 
         states = {
             "normal": (line("Text", 3, EDGE),),
             "minimized": (line("Text", 1, EDGE),),
-            "hover": (box("Text", r, 0.1), line("Highlight", 3, 0.7)),
-            "focus": (box("Text", r, 0.16), line("Highlight", 3)),
-            "attention": (box("NeutralText", r, 0.3), line("NeutralText", 3)),
-            "progress": (box("PositiveText", r, 0.3),),
+            "hover": (fill("Text", 0.1), line("Highlight", 3, 0.7)),
+            "focus": (fill("Text", 0.16), line("Highlight", 3)),
+            "attention": (fill("NeutralText", 0.3), line("NeutralText", 3)),
+            "progress": (fill("PositiveText", 0.3),),
         }
         for state, layers in states.items():
             prefix = f"{position}-{state}" if position else state
-            svg.frame(prefix, r, 24, *layers)
+            svg.frame(prefix, 3, 24, *layers)
             vertical = position in ("west", "east")
             svg.margins(prefix, *((4, 3, 4, 3) if vertical else (3, 4, 3, 4)))
     plus = paint("Text", rect(4.5, 1, 2, 9) + rect(1, 4.5, 3.5, 2) + rect(6.5, 4.5, 3.5, 2))
