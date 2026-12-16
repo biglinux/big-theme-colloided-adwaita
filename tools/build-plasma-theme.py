@@ -512,7 +512,7 @@ def scrollbar():
     svg = Svg()
     svg.frame("background-vertical", 7, 2)
     svg.frame("background-horizontal", 7, 2)
-    for prefix, alpha in (("slider", 0.2), ("mouseover-slider", 0.4), ("sunken-slider", 0.6)):
+    for prefix, alpha in (("slider", 0.2), ("mouseover-slider", 0.4)):
         svg.frame(prefix, 7, 2, box("Text", 4, alpha, inset=3))
     svg.add("hint-scrollbar-size", 14, 14)
     svg.add("hint-tile-center", 2, 2)
