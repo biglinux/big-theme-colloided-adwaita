@@ -529,12 +529,14 @@ def switch():
         svg.add(f"{prefix}-left", 13, 26, paint(color, left, alpha))
         svg.add(f"{prefix}-center", 20, 26, paint(color, rect(0, 0, 20, 26), alpha))
         svg.add(f"{prefix}-right", 13, 26, paint(color, right, alpha))
-    handle = knob(svg, 26, 10)
-    svg.add("handle", 26, 26, handle)
-    svg.add("handle-hover", 26, 26, handle + disc("Text", 26, 10, 0.05))
-    svg.add("handle-pressed", 26, 26, handle + disc("Text", 26, 10, 0.12))
+    # Plasma insets the track by 1px at each end: the handle is 1px wider on each
+    # side of the knob, and the bar 2px wider, to keep libadwaita's sizes.
+    knob_layers = knob(svg, 26, 10)
+    for name, shade in (("handle", ""), ("handle-hover", disc("Text", 26, 10, 0.05)),
+                        ("handle-pressed", disc("Text", 26, 10, 0.12))):
+        svg.add(name, 28, 26, f'<g transform="translate(1 0)">{knob_layers}{shade}</g>')
     svg.add("handle-focus", 32, 32, ring("Highlight", 32, 16, 2))
-    svg.add("hint-bar-size", 46, 26)
+    svg.add("hint-bar-size", 48, 26)
     return svg
 
 
