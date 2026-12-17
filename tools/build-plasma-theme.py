@@ -29,7 +29,7 @@ SCHEME = {
 # Radii, control sizes and fill opacities follow libadwaita.
 CONTROL_RADIUS = 9
 CARD_RADIUS = 12
-# Half the default 40px panel: round ends that follow the round launcher icon.
+# Panel ends: round at the default 40px thickness, stretched with any other.
 PANEL_RADIUS = 20
 WINDOW_RADIUS = 15
 # The raised button frame also draws the 16px check box: 6 is libadwaita's check
@@ -156,6 +156,46 @@ def box(color, radius, alpha=1, inset=0, width=None):
         return paint(color, d, alpha)
 
     return layer
+
+
+def capsule_path(index, length, vertical, line):
+    """One piece of capsule(): start, middle or end, filled or only its line."""
+    r = PANEL_RADIUS
+
+    def point(along, across):
+        along = length - along if index == 2 else along
+        return f"{num(across)} {num(along)}" if vertical else f"{num(along)} {num(across)}"
+
+    def arc(radius, sweep, along, across):
+        return f"A{num(radius)} {num(radius)} 0 0 {sweep} {point(along, across)}"
+
+    if index == 1:
+        across, size = ((0, 2 * r - 1), 1) if line else ((0,), 2 * r)
+        return "".join(
+            f"M{point(0, v)}L{point(length, v)}L{point(length, v + size)}L{point(0, v + size)}z" for v in across
+        )
+    sweep = int(vertical != (index == 2))
+    d = f"M{point(r, 0)}{arc(r, sweep, 0, r)}{arc(r, sweep, r, 2 * r)}"
+    if line:
+        d += f"L{point(r, 2 * r - 1)}{arc(r - 1, 1 - sweep, 1, r)}{arc(r - 1, 1 - sweep, r, 1)}"
+    return d + "z"
+
+
+def capsule(svg, prefix, vertical, *layers):
+    """A bar with round ends and no corner pieces.
+
+    Each end is one piece that KSvg stretches across the thickness, so the
+    curve follows the panel and the frame sets no minimum size.
+    """
+    r = PANEL_RADIUS
+    names = ("top", "center", "bottom") if vertical else ("left", "center", "right")
+    for index, piece in enumerate(names):
+        length = 12 if index == 1 else r
+        body = "".join(
+            paint(color, capsule_path(index, length, vertical, line), alpha) for color, alpha, line in layers
+        )
+        size = (2 * r, length) if vertical else (length, 2 * r)
+        svg.add(f"{prefix}-{piece}" if prefix else piece, *size, body)
 
 
 def bar(color, side, size, alpha=1, ends=True):
@@ -327,24 +367,21 @@ def popup(radius, alpha, layers=None):
 
 def panel(alpha):
     svg = Svg()
-    # Plasma picks the prefix by screen edge. A panel cannot be thinner than twice
-    # its radius, and Plasma measures that on the unprefixed frame before it knows
-    # the edge: keep that one small, for top bars down to 27px.
-    # No margin at the rounded ends, so the gap around the launcher there equals
-    # the one along the sides.
-    for prefix, r, margins in (
-        ("", CARD_RADIUS, (4, 0, 4, 0)),
-        ("south", PANEL_RADIUS, (4, 0, 4, 0)),
-        ("west", PANEL_RADIUS, (0, 4, 0, 4)),
-        ("east", PANEL_RADIUS, (0, 4, 0, 4)),
+    # Plasma picks the prefix by screen edge: top and bottom use the unprefixed
+    # frame. No margin at the round ends, so the gap around the launcher there
+    # equals the one along the sides.
+    for prefix, vertical, margins in (
+        ("", False, (4, 0, 4, 0)),
+        ("west", True, (0, 4, 0, 4)),
+        ("east", True, (0, 4, 0, 4)),
     ):
-        svg.frame(prefix, r, 12, box("Background", r, alpha), box("Text", r, LINE, width=1))
-        svg.frame(f"mask-{prefix}" if prefix else "mask", r, 12, box("black", r))
+        mask = f"mask-{prefix}" if prefix else "mask"
+        capsule(svg, prefix, vertical, ("Background", alpha, False), ("Text", LINE, True))
+        capsule(svg, mask, vertical, ("black", 1, False))
         svg.margins(prefix, *margins)
         svg.margins(prefix, 1, 1, 1, 1, "inset")
-    svg.frame("shadow", 10 + PANEL_RADIUS, 12, shadow(CARD_SHADOW, PANEL_RADIUS, 10))
-    svg.margins("shadow", 10, 10, 10, 10)
-    svg.margins("shadow", 10, 10, 10, 10, "inset")
+    # No shadow: its corner tiles cannot stretch with the ends, so they would show
+    # as a second, squarer outline around them.
     svg.add("thick-center", 32, 32)
     svg.margins("thick", 8, 8, 8, 8)
     return svg
