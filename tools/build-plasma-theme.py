@@ -31,6 +31,9 @@ CONTROL_RADIUS = 9
 CARD_RADIUS = 12
 # Panel ends: round at the default 40px thickness, stretched with any other.
 PANEL_RADIUS = 20
+# Depth of the panel's border pieces: the outline in the outer unit and fill in the
+# rest, so where KSvg rounds a piece edge at a fractional scale it rounds fill.
+PANEL_BORDER = 2
 WINDOW_RADIUS = 15
 # The raised button frame also draws the 16px check box: 6 is libadwaita's check
 # radius, and corners wider than 8 overlap at that size.
@@ -158,44 +161,70 @@ def box(color, radius, alpha=1, inset=0, width=None):
     return layer
 
 
-def capsule_path(index, length, vertical, line):
-    """One piece of capsule(): start, middle or end, filled or only its line."""
-    r = PANEL_RADIUS
+def capsule_path(along, across, length, vertical, line):
+    """One piece of capsule(), filled or only its line.
 
-    def point(along, across):
-        along = length - along if index == 2 else along
-        return f"{num(across)} {num(along)}" if vertical else f"{num(along)} {num(across)}"
+    Along the bar it is the start, middle or end; across it, the border piece on
+    one side, the inside, or the border piece on the other side, drawn as a mirror
+    of the first.
+    """
+    r, b = PANEL_RADIUS, PANEL_BORDER
 
-    def arc(radius, sweep, along, across):
-        return f"A{num(radius)} {num(radius)} 0 0 {sweep} {point(along, across)}"
+    def point(u, v):
+        u = length - u if along == 2 else u
+        if across == 1:
+            v -= b
+        elif across == 2:
+            v = b - v
+        return f"{num(v)} {num(u)}" if vertical else f"{num(u)} {num(v)}"
 
-    if index == 1:
-        across, size = ((0, 2 * r - 1), 1) if line else ((0,), 2 * r)
-        return "".join(
-            f"M{point(0, v)}L{point(length, v)}L{point(length, v + size)}L{point(0, v + size)}z" for v in across
-        )
-    sweep = int(vertical != (index == 2))
-    d = f"M{point(r, 0)}{arc(r, sweep, 0, r)}{arc(r, sweep, r, 2 * r)}"
+    def arc(radius, sweep, u, v):
+        return f"A{num(radius)} {num(radius)} 0 0 {sweep} {point(u, v)}"
+
+    if along == 1:
+        if across == 1:
+            if line:
+                return ""
+            start, end = b, 2 * r - b
+        else:
+            start, end = 0, 1 if line else b
+        return f"M{point(0, start)}L{point(length, start)}L{point(length, end)}L{point(0, end)}z"
+    sweep = int(vertical ^ (along == 2) ^ (across == 2))
+    # Where the outer curve and the line's inner curve cross into the inside piece.
+    outer_u = r - math.sqrt(r**2 - (r - b) ** 2)
+    inner_u = r - math.sqrt((r - 1) ** 2 - (r - b) ** 2)
+    if across != 1:
+        d = f"M{point(r, 0)}{arc(r, sweep, outer_u, b)}"
+        if line:
+            return f"{d}L{point(inner_u, b)}{arc(r - 1, 1 - sweep, r, 1)}z"
+        return f"{d}L{point(r, b)}z"
+    outer = f"{arc(r, sweep, 0, r)}{arc(r, sweep, outer_u, 2 * r - b)}"
     if line:
-        d += f"L{point(r, 2 * r - 1)}{arc(r - 1, 1 - sweep, 1, r)}{arc(r - 1, 1 - sweep, r, 1)}"
-    return d + "z"
+        inner = f"{arc(r - 1, 1 - sweep, 1, r)}{arc(r - 1, 1 - sweep, inner_u, b)}"
+        return f"M{point(outer_u, b)}{outer}L{point(inner_u, 2 * r - b)}{inner}z"
+    return f"M{point(r, b)}L{point(outer_u, b)}{outer}L{point(r, 2 * r - b)}z"
 
 
 def capsule(svg, prefix, vertical, *layers):
-    """A bar with round ends and no corner pieces.
+    """A bar with round ends that KSvg stretches across the thickness.
 
-    Each end is one piece that KSvg stretches across the thickness, so the
-    curve follows the panel and the frame sets no minimum size.
+    The outline along the bar lies in border pieces, so Plasma drops it at the
+    screen edge of a panel that does not float. Each end is one piece between
+    them, so the curve follows the panel at any thickness.
     """
-    r = PANEL_RADIUS
-    names = ("top", "center", "bottom") if vertical else ("left", "center", "right")
-    for index, piece in enumerate(names):
-        length = 12 if index == 1 else r
-        body = "".join(
-            paint(color, capsule_path(index, length, vertical, line), alpha) for color, alpha, line in layers
-        )
-        size = (2 * r, length) if vertical else (length, 2 * r)
-        svg.add(f"{prefix}-{piece}" if prefix else piece, *size, body)
+    r, b = PANEL_RADIUS, PANEL_BORDER
+    for along in range(3):
+        length = 12 if along == 1 else r
+        for across in range(3):
+            depth = 2 * r - 2 * b if across == 1 else b
+            body = "".join(
+                paint(color, d, alpha)
+                for color, alpha, line in layers
+                if (d := capsule_path(along, across, length, vertical, line))
+            )
+            piece = PIECES[along * 3 + across] if vertical else PIECES[across * 3 + along]
+            size = (depth, length) if vertical else (length, depth)
+            svg.add(f"{prefix}-{piece}" if prefix else piece, *size, body)
 
 
 def bar(color, side, size, alpha=1, ends=True):
